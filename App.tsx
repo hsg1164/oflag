@@ -279,7 +279,9 @@ const CountUp: React.FC<{ value: number; duration?: number }> = ({ value, durati
 
 // --- Last Session Report: MISSION DEBRIEF edition (rich Kick data) ---
 const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; past?: any[]; onPlayVod?: (v: any) => void; onPlayClip?: (c: any) => void }> = ({ lang, data, clips, past = [], onPlayVod, onPlayClip }) => {
-    if (!data && (!clips || clips.length === 0)) return null;
+    // The session report requires VOD data. Clips are also shown elsewhere, so
+    // do not render the report when the channel has no previous session data.
+    if (!data) return null;
     const timeAgo = (date: string) => {
         if (!date) return '---';
         const now = new Date(); const pastD = new Date(date);
