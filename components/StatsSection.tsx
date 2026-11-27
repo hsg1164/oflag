@@ -320,24 +320,20 @@ export const HonorSection: React.FC<StatsSectionProps> = ({ lang, report }) => {
     // جلب معلومات القناة (المتابعين)
     kickFetch(`https://kick.com/api/v2/channels/${channelSlug}`).then(rawData => {
         const data = rawData?.data || rawData; // فك التغليف إن وجد
-        if (data) {
-            setChannelInfo({
-                followers_count: data.followers_count || 0,
-                subscriber_badges: data.subscriber_badges || []
-            });
-        }
+        setChannelInfo({
+            followers_count: Number(data?.followers_count) || 0,
+            subscriber_badges: Array.isArray(data?.subscriber_badges) ? data.subscriber_badges : []
+        });
     }).catch(() => setChannelInfo({ followers_count: 0, subscriber_badges: [] }));
 
     // جلب الداعمين
     kickFetch(`https://kick.com/api/v2/channels/${channelSlug}/leaderboards`).then(rawData => {
         const data = rawData?.data || rawData; // فك التغليف
-        if (data) {
-            setLeaderboards({
-                gifts: data.gifts || [],
-                gifts_week: data.gifts_week || [],
-                gifts_month: data.gifts_month || []
-            });
-        }
+        setLeaderboards({
+            gifts: Array.isArray(data?.gifts) ? data.gifts : [],
+            gifts_week: Array.isArray(data?.gifts_week) ? data.gifts_week : [],
+            gifts_month: Array.isArray(data?.gifts_month) ? data.gifts_month : []
+        });
     }).catch(() => setLeaderboards({ gifts: [], gifts_week: [], gifts_month: [] }));
 
   }, []);
@@ -397,7 +393,7 @@ export const HonorSection: React.FC<StatsSectionProps> = ({ lang, report }) => {
                             <div className="group/badge relative w-14 h-14 sm:w-[68px] sm:h-[68px] rounded-2xl bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/10 p-2 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#E10600]/60 hover:shadow-[0_14px_30px_-8px_rgba(225,6,0,0.55)]">
                               <div className="absolute inset-x-3 top-0 h-px bg-gradient-to-l from-transparent via-white/40 to-transparent" />
                               <img
-                                src={badge.badge_image.src}
+                                src={badge.badge_image?.src || ''}
                                 alt={`${badge.months} months subscriber badge`}
                                 loading="lazy"
                                 className="w-full h-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover/badge:scale-110"
